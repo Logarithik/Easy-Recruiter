@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Schedule Interviews - Recruitment AI{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body">
+                <h2 class="card-title text-center mb-4">
+                    <i class="fas fa-calendar-alt"></i> Schedule Interview
+                </h2>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> 
+                    You are scheduling interviews for the selected candidates. 
+                    They will receive an email invitation automatically.
+                </div>
+                
+                <form method="POST" action="{{ url_for('send_invites') }}">
+                    <div class="mb-4">
+                        <label for="date_time" class="form-label">
+                            <i class="fas fa-clock"></i> Interview Date & Time
+                        </label>
+                        <input 
+                            type="datetime-local" 
+                            class="form-control form-control-lg" 
+                            id="date_time" 
+                            name="date_time" 
+                            required>
+                        <small class="text-muted">Select the date and time for the interview</small>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="fas fa-video"></i> Interview Format
+                        </label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="format" id="virtual" value="virtual" checked>
+                            <label class="form-check-label" for="virtual">
+                                Virtual (Online)
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="format" id="in_person" value="in_person">
+                            <label class="form-check-label" for="in_person">
+                                In-Person
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-success">
+                        <strong><i class="fas fa-envelope"></i> Email Preview:</strong>
+                        <p class="mb-0 mt-2" style="font-style: italic;">
+                            "Dear [Candidate Name],<br><br>
+                            Congratulations! You have been shortlisted for the position of [Job Title].<br><br>
+                            Your interview is scheduled on [Selected Date & Time].<br><br>
+                            Please confirm your availability by replying to this email.<br><br>
+                            Best regards,<br>
+                            HR Team"
+                        </p>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-paper-plane"></i> Send Interview Invitations
+                        </button>
+                        <a href="{{ url_for('matches') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Candidates
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set minimum date to current date/time
+    const dateInput = document.getElementById('date_time');
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    dateInput.min = now.toISOString().slice(0, 16);
+});
+</script>
+{% endblock %}

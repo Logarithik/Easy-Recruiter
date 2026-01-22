@@ -1,0 +1,261 @@
+# AI-Powered Recruitment System - Setup Guide
+
+## 🚀 New Features Implemented
+
+### 1. **Threshold-Based Candidate Filtering**
+- Set threshold from 1% to 100% before uploading resumes
+- Only candidates meeting or exceeding threshold are shortlisted
+- Visual progress bars show compatibility scores
+
+### 2. **Automatic Email Extraction**
+- System automatically extracts email addresses from resumes
+- Falls back to manual input if extraction fails
+- No more manual email entry required!
+
+### 3. **Smart Matching Algorithm**
+- Skills matching (70% weight)
+- Experience matching (30% weight)
+- Final score displayed as percentage
+
+### 4. **Interview Scheduling**
+- Date picker with calendar interface
+- Prevents selecting past dates
+- Automatic email invitations to shortlisted candidates
+
+### 5. **Automated Email Notifications**
+- Professional email template
+- Sends to all shortlisted candidates
+- Includes job title and interview date
+
+## 📋 Prerequisites
+
+- Python 3.8 or higher
+- pip (Python package manager)
+- Gmail account or SMTP server for sending emails
+
+## 🔧 Installation Steps
+
+### 1. Install Required Packages
+
+```bash
+pip install flask
+pip install flask-session
+pip install bcrypt
+pip install PyPDF2
+pip install python-docx
+pip install werkzeug
+pip install spacy
+
+# Download SpaCy English model
+python -m spacy download en_core_web_sm
+```
+
+### 2. Initialize Database
+
+```bash
+python db_init.py
+```
+
+This creates the SQLite database with all required tables.
+
+### 3. Create Required Folders
+
+```bash
+mkdir uploads
+mkdir static
+mkdir static/css
+mkdir static/js
+mkdir templates
+```
+
+### 4. Place Files in Correct Locations
+
+```
+project_root/
+├── app.py
+├── db_init.py
+├── requirements.txt
+├── uploads/          (auto-created for file uploads)
+├── static/
+│   ├── css/
+│   │   └── styles.css
+│   └── js/
+│       └── scripts.js
+└── templates/
+    ├── base.html
+    ├── login.html
+    ├── signup.html
+    ├── dashboard.html
+    ├── matches.html
+    ├── schedule.html
+    ├── interviews.html
+    └── history.html
+```
+
+## 🎯 How to Use
+
+### Step 1: Sign Up
+1. Navigate to http://localhost:5000
+2. Click "Sign Up"
+3. Fill in your details including SMTP settings
+
+**SMTP Settings for Gmail:**
+- Server: `smtp.gmail.com`
+- Port: `587`
+- Username: Your Gmail address
+- Password: App password (not your regular Gmail password)
+
+**To create Gmail App Password:**
+1. Go to Google Account settings
+2. Security → 2-Step Verification
+3. App passwords → Generate new password
+4. Use this password in the signup form
+
+### Step 2: Upload Job Description
+1. Log in to your account
+2. Enter job title (e.g., "Senior Python Developer")
+3. Upload JD file (PDF, DOCX, CSV, or TXT)
+4. Set threshold percentage (e.g., 50%)
+5. Click "Upload JD & Set Threshold"
+
+### Step 3: Upload Resumes
+1. Select multiple resume files
+2. Name and email are optional (extracted automatically)
+3. Click "Process Resumes"
+4. System analyzes and matches against JD
+
+### Step 4: View Shortlisted Candidates
+1. Navigate to "Matches" page
+2. See all candidates above threshold
+3. View match scores and compatibility bars
+4. Select candidates for interview
+
+### Step 5: Schedule Interviews
+1. Check candidates you want to interview
+2. Click "Schedule Interviews"
+3. Select date and time using calendar
+4. Click "Send Interview Invitations"
+5. Emails sent automatically!
+
+### Step 6: Track Progress
+- **Interviews page**: See all scheduled interviews
+- **History page**: Filter by selected/rejected candidates
+
+## 🎨 Key Features Explained
+
+### Threshold Filtering
+- Set minimum match percentage required
+- Example: 60% threshold = only candidates with ≥60% match shown
+- Helps focus on best-fit candidates
+
+### Email Extraction
+- Uses regex pattern matching
+- Searches for standard email format
+- Extracts from any location in resume
+
+### Match Score Calculation
+```python
+Match Score = (Skills Match × 0.7) + (Experience Match × 0.3)
+```
+
+- **Skills Match**: Percentage of required skills candidate has
+- **Experience Match**: Ratio of candidate experience to required experience
+
+### Color-Coded Results
+- 🟢 Green (80-100%): Excellent match
+- 🔵 Blue (60-79%): Good match
+- 🟡 Yellow (40-59%): Fair match
+- 🔴 Red (<40%): Poor match
+
+## 📧 Email Template
+
+Candidates receive:
+```
+Dear [Name],
+
+Congratulations! You have been shortlisted for the position of [Job Title].
+
+Your interview is scheduled on [Date & Time].
+
+Please confirm your availability by replying to this email.
+
+Best regards,
+HR Team
+```
+
+## 🐛 Troubleshooting
+
+### Email Not Sending
+- Verify SMTP settings are correct
+- For Gmail: Use app password, not regular password
+- Enable "Less secure app access" if needed
+- Check firewall/antivirus settings
+
+### Resume Not Processing
+- Ensure file format is supported (PDF, DOCX, CSV, TXT)
+- Check file is not corrupted
+- Verify file size is reasonable (<10MB)
+
+### No Matches Found
+- Lower the threshold percentage
+- Upload more resumes
+- Check JD has clear skill requirements
+
+### Database Errors
+- Delete `recruitment.db` file
+- Run `python db_init.py` again
+- Restart the application
+
+## 🔐 Security Notes
+
+1. **Change Secret Key**: Update `app.secret_key` in production
+2. **SMTP Credentials**: Stored securely in database (hashed passwords)
+3. **File Uploads**: Sanitized using `secure_filename()`
+4. **Session Management**: Server-side sessions with Flask
+
+## 🚀 Running the Application
+
+```bash
+python app.py
+```
+
+Access at: http://localhost:5000
+
+## 📊 Database Schema
+
+- **hr_users**: HR account details and SMTP settings
+- **job_descriptions**: Uploaded JD files and extracted info
+- **candidates**: Resume data and extracted information
+- **matches**: Match scores between JD and candidates
+- **interviews**: Scheduled interview details
+- **recruitment_history**: Complete audit trail
+
+## 💡 Tips for Best Results
+
+1. **Job Descriptions**: Include clear skill requirements
+2. **Threshold**: Start with 50%, adjust based on results
+3. **Resumes**: Ensure they contain email addresses
+4. **Batch Processing**: Upload multiple resumes at once
+5. **Regular Cleanup**: Review history regularly
+
+## 🆕 What's New in This Update
+
+✅ Threshold input (1-100%) with visual slider  
+✅ Automatic email extraction from resumes  
+✅ Percentage-based similarity scoring  
+✅ Enhanced match display with progress bars  
+✅ Calendar date picker for scheduling  
+✅ Automated email sending to shortlisted candidates  
+✅ Professional email templates  
+✅ Improved UI/UX with Bootstrap 5  
+✅ Color-coded compatibility indicators  
+✅ Select all functionality  
+✅ Real-time selection counter  
+
+## 📝 License
+
+This project is for educational and internal use.
+
+## 🤝 Support
+
+For issues or questions, check the troubleshooting section above.

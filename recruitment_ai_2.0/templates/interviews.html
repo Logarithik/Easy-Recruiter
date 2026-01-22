@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Interviews - Recruitment AI{% endblock %}
+{% block content %}
+<h1 class="mb-4"><i class="fas fa-calendar-check"></i> Scheduled Interviews</h1>
+
+{% if sent %}
+    <div class="alert alert-success mb-4">
+        <i class="fas fa-check-circle"></i> 
+        <strong>{{ sent|length }} interview invitation(s) sent successfully!</strong>
+    </div>
+    
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped">
+                    <thead class="table-primary">
+                        <tr>
+                            <th style="width: 5%">#</th>
+                            <th style="width: 25%">Candidate Name</th>
+                            <th style="width: 30%">Email</th>
+                            <th style="width: 20%">Position</th>
+                            <th style="width: 20%">Scheduled Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for interview in sent %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                <i class="fas fa-user-circle"></i> {{ interview.name }}
+                            </td>
+                            <td>
+                                <i class="fas fa-envelope"></i> 
+                                <a href="mailto:{{ interview.email }}">{{ interview.email }}</a>
+                            </td>
+                            <td>
+                                <i class="fas fa-briefcase"></i> {{ interview.title }}
+                            </td>
+                            <td>
+                                <i class="fas fa-clock"></i> 
+                                {{ interview.proposed_dates|replace('"', '')|replace('[', '')|replace(']', '') }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="mt-3">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Schedule More Interviews
+                </a>
+                <a href="{{ url_for('history') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-history"></i> View Full History
+                </a>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> 
+        <strong>No interviews scheduled yet.</strong>
+        <p class="mb-0 mt-2">
+            Upload a Job Description and resumes to start the recruitment process.
+        </p>
+    </div>
+    
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+        <i class="fas fa-arrow-left"></i> Go to Dashboard
+    </a>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Matches - Recruitment AI{% endblock %}
+{% block content %}
+<h1 class="mb-4"><i class="fas fa-check-circle"></i> Shortlisted Candidates</h1>
+
+<div class="alert alert-info mb-4">
+    <i class="fas fa-info-circle"></i> 
+    <strong>Job Position:</strong> {{ job_title|default('Position') }} | 
+    <strong>Threshold:</strong> {{ threshold|default(50) }}% | 
+    <strong>Candidates Found:</strong> {{ shortlist|length }}
+</div>
+
+{% if shortlist %}
+    <div class="card shadow">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('schedule') }}">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped">
+                        <thead class="table-primary">
+                            <tr>
+                                <th style="width: 5%">
+                                    <input type="checkbox" id="select_all" class="form-check-input"> 
+                                </th>
+                                <th style="width: 25%">Candidate Name</th>
+                                <th style="width: 30%">Email</th>
+                                <th style="width: 15%">Match Score</th>
+                                <th style="width: 25%">Compatibility</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for candidate in shortlist %}
+                            <tr>
+                                <td>
+                                    <input type="checkbox" name="selected" value="{{ candidate.id }}" class="form-check-input candidate-checkbox">
+                                </td>
+                                <td><i class="fas fa-user"></i> {{ candidate.name }}</td>
+                                <td><i class="fas fa-envelope"></i> {{ candidate.email }}</td>
+                                <td>
+                                    <span class="badge bg-success fs-6">{{ "%.1f"|format(candidate.match_score) }}%</span>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 25px;">
+                                        <div class="progress-bar 
+                                            {% if candidate.match_score >= 80 %}bg-success
+                                            {% elif candidate.match_score >= 60 %}bg-info
+                                            {% elif candidate.match_score >= 40 %}bg-warning
+                                            {% else %}bg-danger
+                                            {% endif %}" 
+                                            role="progressbar" 
+                                           style=`width: ${candidate.match_score}%;`
+                                            aria-valuenow="{{ candidate.match_score }}" 
+                                            aria-valuemin="0" 
+                                            aria-valuemax="100">
+                                            {{ "%.1f"|format(candidate.match_score) }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div>
+                        <span id="selected_count" class="badge bg-primary fs-6">0 selected</span>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-success btn-lg" id="schedule_btn" disabled>
+                            <i class="fas fa-calendar-alt"></i> Schedule Interviews
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle"></i> 
+        <strong>No matches found!</strong> 
+        <p class="mb-0 mt-2">
+            No candidates meet the threshold of {{ threshold }}%. 
+            Try uploading more resumes or lowering the threshold in the dashboard.
+        </p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('select_all');
+    const candidateCheckboxes = document.querySelectorAll('.candidate-checkbox');
+    const selectedCount = document.getElementById('selected_count');
+    const scheduleBtn = document.getElementById('schedule_btn');
+    
+    function updateSelectedCount() {
+        const count = document.querySelectorAll('.candidate-checkbox:checked').length;
+        selectedCount.textContent = count + ' selected';
+        scheduleBtn.disabled = count === 0;
+    }
+    
+    selectAllCheckbox.addEventListener('change', function() {
+        candidateCheckboxes.forEach(cb => cb.checked = this.checked);
+        updateSelectedCount();
+    });
+    
+    candidateCheckboxes.forEach(cb => {
+        cb.addEventListener('change', updateSelectedCount);
+    });
+});
+</script>
+{% endblock %}
